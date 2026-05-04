@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Letter of Recommendation Generator</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg2: #f7f7f5;
+    --bg3: #f0efe9;
+    --text: #1a1a18;
+    --text2: #6b6b67;
+    --text3: #9b9b96;
+    --border: rgba(0,0,0,0.12);
+    --border2: rgba(0,0,0,0.22);
+    --accent: #4A6CF7;
+    --accent-dark: #3A5CE7;
+    --purple: #534AB7;
+    --purple-bg: #EEEDFE;
+    --purple-text: #3C3489;
+    --green-bg: #EAF3DE;
+    --green-text: #27500A;
+    --blue-bg: #E6F1FB;
+    --blue-text: #0C447C;
+    --radius: 8px;
+    --radius-lg: 12px;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-serif: Georgia, 'Times New Roman', serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1a;
+      --bg2: #252523;
+      --bg3: #2e2e2b;
+      --text: #e8e8e2;
+      --text2: #a8a8a2;
+      --text3: #6b6b67;
+      --border: rgba(255,255,255,0.10);
+      --border2: rgba(255,255,255,0.20);
+      --purple-bg: #26215C;
+      --purple-text: #CECBF6;
+      --green-bg: #173404;
+      --green-text: #C0DD97;
+      --blue-bg: #042C53;
+      --blue-text: #B5D4F4;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font); background: var(--bg3); color: var(--text); min-height: 100vh; }
+
+  .topbar { background: var(--bg); border-bottom: 1px solid var(--border); padding: 0 2rem; display: flex; align-items: center; gap: 12px; height: 56px; position: sticky; top: 0; z-index: 100; }
+  .topbar-logo { font-size: 15px; font-weight: 600; color: var(--text); }
+  .topbar-sub { font-size: 13px; color: var(--text2); }
+
+  .layout { max-width: 860px; margin: 0 auto; padding: 2rem 1rem 4rem; }
+
+  .tabs { display: flex; gap: 4px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 4px; margin-bottom: 1.5rem; }
+  .tab { flex: 1; padding: 8px 6px; font-size: 12px; border: none; background: transparent; cursor: pointer; border-radius: 6px; color: var(--text2); font-family: var(--font); transition: all 0.15s; white-space: nowrap; }
+  .tab.active { background: var(--accent); color: #fff; font-weight: 500; }
+  .tab:not(.active):hover { background: var(--bg2); }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 1rem; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 11px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.06em; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 9px 11px; font-size: 13px; font-family: var(--font);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--bg2); color: var(--text); transition: border 0.15s; outline: none;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); }
+  .field textarea { resize: vertical; min-height: 70px; line-height: 1.6; }
+
+  .sec { font-size: 11px; font-weight: 600; color: var(--text2); margin: 1.25rem 0 0.6rem;
+    padding-bottom: 5px; border-bottom: 1px solid var(--border); text-transform: uppercase; letter-spacing: 0.05em; }
+
+  .checkbox-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 5px; }
+  .chk { display: flex; align-items: center; gap: 8px; padding: 7px 11px; border: 1px solid var(--border);
+    border-radius: var(--radius); cursor: pointer; font-size: 12px; color: var(--text2); transition: all 0.1s; user-select: none; }
+  .chk:hover { border-color: var(--border2); background: var(--bg2); }
+  .chk.checked { background: var(--blue-bg); border-color: var(--accent); color: var(--blue-text); }
+  .chk input { width: 13px; height: 13px; cursor: pointer; accent-color: var(--accent); flex-shrink: 0; }
+
+  .style-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1rem; }
+  .style-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 12px;
+    cursor: pointer; transition: all 0.15s; text-align: center; background: var(--bg2); }
+  .style-card:hover { border-color: var(--border2); }
+  .style-card.selected { border: 2px solid var(--accent); background: var(--blue-bg); }
+  .style-card .si { font-size: 22px; margin-bottom: 6px; }
+  .style-card .sn { font-size: 13px; font-weight: 600; margin-bottom: 4px; color: var(--text); }
+  .style-card .sd { font-size: 11px; color: var(--text2); line-height: 1.4; }
+
+  .actions { display: flex; gap: 10px; margin-top: 1.25rem; flex-wrap: wrap; align-items: center; }
+  .btn { padding: 10px 20px; border-radius: var(--radius); font-size: 13px; cursor: pointer;
+    transition: all 0.15s; border: 1px solid var(--border2); background: var(--bg2);
+    color: var(--text); font-family: var(--font); font-weight: 500; }
+  .btn:hover { background: var(--bg3); }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-ai { background: var(--purple); color: #fff; border-color: var(--purple); }
+  .btn-ai:hover { background: var(--purple-text); border-color: var(--purple-text); }
+  .btn-ai:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .letter-output { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg);
+    padding: 2rem; font-size: 13.5px; line-height: 2; color: var(--text); white-space: pre-wrap;
+    font-family: var(--font-serif); min-height: 300px; }
+
+  .q-bar { display: flex; gap: 10px; align-items: center; font-size: 12px; color: var(--text2); margin-bottom: 0.75rem; }
+  .q-fill { height: 5px; border-radius: 3px; background: var(--border); flex: 1; overflow: hidden; }
+  .q-inner { height: 100%; border-radius: 3px; background: var(--accent); transition: width 0.5s; }
+
+  .tip { background: var(--bg2); border-left: 3px solid var(--accent); padding: 10px 14px;
+    border-radius: 0 var(--radius) var(--radius) 0; font-size: 12px; color: var(--text2); margin-top: 0.75rem; }
+
+  .ai-panel { border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; margin-top: 1.25rem; background: var(--bg2); }
+  .ai-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+  .ai-badge { font-size: 10px; padding: 2px 8px; border-radius: 100px; background: var(--purple-bg); color: var(--purple-text); font-weight: 600; }
+  .ai-desc { font-size: 12px; color: var(--text2); margin-bottom: 0.9rem; line-height: 1.6; }
+
+  .opts { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1rem; }
+  .opt { padding: 6px 13px; border-radius: 100px; font-size: 12px; border: 1px solid var(--border2);
+    cursor: pointer; background: var(--bg); color: var(--text2); font-family: var(--font); transition: all 0.1s; }
+  .opt.on { background: var(--purple); color: #fff; border-color: var(--purple); }
+
+  .ai-status { font-size: 12px; color: var(--text2); margin-top: 0.6rem; min-height: 18px; }
+  .loading-bar { height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; margin: 0.6rem 0 0; }
+  .loading-fill { height: 100%; background: var(--purple); border-radius: 2px; width: 0%; transition: width 0.3s; }
+
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 1rem; }
+  .compare-box { border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; background: var(--bg); }
+  .compare-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text2); margin-bottom: 0.6rem; }
+  .compare-text { font-size: 12px; line-height: 1.85; white-space: pre-wrap; font-family: var(--font-serif); color: var(--text); }
+  .compare-box.enhanced { border-color: #639922; }
+  .compare-box.enhanced .compare-label { color: var(--green-text); }
+
+  .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 100px; font-size: 11px; font-weight: 600; }
+  .badge-blue { background: var(--blue-bg); color: var(--blue-text); }
+  .badge-green { background: var(--green-bg); color: var(--green-text); }
+
+  .formula-box { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 1rem; font-family: 'Courier New', monospace; font-size: 11px; color: var(--text);
+    white-space: pre-wrap; line-height: 1.7; overflow-x: auto; margin-top: 0.75rem; }
+
+  .setup-steps { font-size: 13px; color: var(--text2); line-height: 2.3; padding-left: 1.25rem; margin-top: 0.5rem; }
+  .setup-steps li { padding-left: 4px; }
+  .setup-steps strong { color: var(--text); }
+
+  .deploy-steps { counter-reset: step; }
+  .deploy-step { display: flex; gap: 14px; align-items: flex-start; padding: 14px 0; border-bottom: 1px solid var(--border); }
+  .deploy-step:last-child { border-bottom: none; }
+  .step-num { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff;
+    font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+  .step-body { flex: 1; }
+  .step-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; color: var(--text); }
+  .step-desc { font-size: 12px; color: var(--text2); line-height: 1.7; }
+  .step-code { font-family: 'Courier New', monospace; background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 5px; padding: 8px 12px; font-size: 12px; margin-top: 6px; color: var(--text); white-space: pre; overflow-x: auto; }
+  .copy-code { font-size: 11px; padding: 3px 8px; margin-top: 4px; }
+
+  @media (max-width: 600px) {
+    .grid2, .grid3, .style-grid, .compare-grid { grid-template-columns: 1fr; }
+    .tabs { overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="topbar-logo">LoR Generator</span>
+  <span class="topbar-sub">AI-powered letter of recommendation tool</span>
+</div>
+
+<div class="layout">
+  <div class="tabs">
+    <button class="tab active" onclick="sw('form')">Student info</button>
+    <button class="tab" onclick="sw('qualities')">Qualities</button>
+    <button class="tab" onclick="sw('style')">Style</button>
+    <button class="tab" onclick="sw('output')">Generated letter</button>
+    <button class="tab" onclick="sw('formula')">Sheets formula</button>
+    <button class="tab" onclick="sw('deploy')">Deploy guide</button>
+  </div>
+
+  <!-- TAB 1: STUDENT INFO -->
+  <div id="tab-form" class="panel active">
+    <div class="card">
+      <div class="grid2">
+        <div class="field"><label>Student full name</label><input id="f-name" type="text" placeholder="e.g. Sara Al-Hassan" /></div>
+        <div class="field"><label>Gender</label>
+          <select id="f-gender"><option value="Female">Female</option><option value="Male">Male</option><option value="Other">Other / Prefer not to say</option></select>
+        </div>
+      </div>
+      <div style="height:12px"></div>
+      <div class="grid3">
+        <div class="field"><label>Grade</label><input id="f-grade" type="text" placeholder="e.g. 12" /></div>
+        <div class="field"><label>Program</label><input id="f-program" type="text" placeholder="e.g. Science" /></div>
+        <div class="field"><label>Years known</label><input id="f-years" type="text" placeholder="e.g. 2 years" /></div>
+      </div>
+      <div style="height:12px"></div>
+      <div class="grid2">
+        <div class="field"><label>Teacher / author name</label><input id="f-teacher" type="text" placeholder="e.g. Ms. Leila Haddad" /></div>
+        <div class="field"><label>Subject taught</label><input id="f-subject" type="text" placeholder="e.g. Chemistry" /></div>
+      </div>
+      <div style="height:12px"></div>
+      <div class="grid2">
+        <div class="field"><label>Overall strength</label>
+          <select id="f-strength">
+            <option value="Moderate">Moderate — Dedicated student</option>
+            <option value="Strong">Strong — Capable and consistent</option>
+            <option value="Outstanding">Outstanding — Highly exceptional</option>
+            <option value="Exceptional">Exceptional — Top tier</option>
+          </select>
+        </div>
+        <div class="field"><label>Recommendation level</label>
+          <select id="f-reclevel">
+            <option value="Strongest recommendation">Strongest — highest without reservation</option>
+            <option value="Recommend with confidence">Recommend with confidence</option>
+            <option value="General recommendation">General recommendation</option>
+          </select>
+        </div>
+      </div>
+      <div style="height:12px"></div>
+      <div class="field"><label>Memorable personal insight (optional — powerful)</label>
+        <textarea id="f-insight" placeholder="e.g. One of the most intellectually curious students I have taught. Always asks questions that go beyond the syllabus..."></textarea>
+      </div>
+      <div style="height:12px"></div>
+      <div class="field"><label>Projects / achievements / activities (optional)</label>
+        <textarea id="f-projects" placeholder="e.g. Led the school science fair team, participated in the national chemistry olympiad..."></textarea>
+      </div>
+      <div style="height:12px"></div>
+      <div class="field"><label>University contributions (optional)</label>
+        <input id="f-uni" type="text" placeholder="e.g. leadership, intellectual curiosity, research mindset" />
+      </div>
+    </div>
+    <div class="actions"><button class="btn btn-primary" onclick="sw('qualities')">Next: Qualities →</button></div>
+  </div>
+
+  <!-- TAB 2: QUALITIES -->
+  <div id="tab-qualities" class="panel">
+    <div class="card">
+      <div class="sec">Academic intelligence</div>
+      <div class="checkbox-grid" id="cg-academic">
+        <label class="chk"><input type="checkbox" value="connects ideas across subjects" /> Connects ideas across subjects</label>
+        <label class="chk"><input type="checkbox" value="learns independently" /> Learns independently</label>
+        <label class="chk"><input type="checkbox" value="strong problem-solving ability" /> Strong problem solver</label>
+        <label class="chk"><input type="checkbox" value="creative thinking" /> Creative thinker</label>
+        <label class="chk"><input type="checkbox" value="analytical reasoning" /> Analytical reasoning</label>
+        <label class="chk"><input type="checkbox" value="intellectual curiosity" /> Intellectual curiosity</label>
+        <label class="chk"><input type="checkbox" value="applying learning to real life" /> Applies learning to real life</label>
+        <label class="chk"><input type="checkbox" value="thinking beyond classroom expectations" /> Thinks beyond expectations</label>
+      </div>
+      <div class="sec">Classroom presence</div>
+      <div class="checkbox-grid" id="cg-class">
+        <label class="chk"><input type="checkbox" value="active participation" /> Participates actively</label>
+        <label class="chk"><input type="checkbox" value="attentive and focused" /> Attentive and focused</label>
+        <label class="chk"><input type="checkbox" value="leads discussions" /> Leads discussions</label>
+        <label class="chk"><input type="checkbox" value="supports classmates" /> Supports classmates</label>
+        <label class="chk"><input type="checkbox" value="independent working style" /> Works independently</label>
+        <label class="chk"><input type="checkbox" value="a positive classroom presence" /> Positive classroom presence</label>
+        <label class="chk"><input type="checkbox" value="encouraging collaboration" /> Encourages collaboration</label>
+        <label class="chk"><input type="checkbox" value="reliable and well-prepared" /> Reliable and prepared</label>
+      </div>
+      <div class="sec">Work ethic</div>
+      <div class="checkbox-grid" id="cg-work">
+        <label class="chk"><input type="checkbox" value="organized and responsible" /> Organized and responsible</label>
+        <label class="chk"><input type="checkbox" value="consistent effort" /> Consistent effort</label>
+        <label class="chk"><input type="checkbox" value="responds well to feedback" /> Responds well to feedback</label>
+        <label class="chk"><input type="checkbox" value="persistence during challenges" /> Persistent during challenges</label>
+        <label class="chk"><input type="checkbox" value="strong time management" /> Strong time management</label>
+        <label class="chk"><input type="checkbox" value="self-motivation" /> Self-motivated</label>
+        <label class="chk"><input type="checkbox" value="attention to detail" /> Detail-oriented</label>
+        <label class="chk"><input type="checkbox" value="consistently completing work on time" /> Completes work on time</label>
+      </div>
+      <div class="sec">Character & personality</div>
+      <div class="checkbox-grid" id="cg-char">
+        <label class="chk"><input type="checkbox" value="respectful and polite" /> Respectful and polite</label>
+        <label class="chk"><input type="checkbox" value="social and approachable" /> Social and approachable</label>
+        <label class="chk"><input type="checkbox" value="mature beyond age" /> Mature beyond age</label>
+        <label class="chk"><input type="checkbox" value="humble" /> Humble</label>
+        <label class="chk"><input type="checkbox" value="confident" /> Confident</label>
+        <label class="chk"><input type="checkbox" value="calm and focused" /> Calm and focused</label>
+        <label class="chk"><input type="checkbox" value="strong leadership qualities" /> Leadership qualities</label>
+        <label class="chk"><input type="checkbox" value="supportive of others" /> Supportive of others</label>
+        <label class="chk"><input type="checkbox" value="a positive attitude" /> Positive attitude</label>
+        <label class="chk"><input type="checkbox" value="highly motivated" /> Highly motivated</label>
+      </div>
+      <div class="sec">University readiness</div>
+      <div class="checkbox-grid" id="cg-uni">
+        <label class="chk"><input type="checkbox" value="leadership potential" /> Leadership</label>
+        <label class="chk"><input type="checkbox" value="intellectual curiosity and depth" /> Intellectual curiosity</label>
+        <label class="chk"><input type="checkbox" value="collaboration" /> Collaboration</label>
+        <label class="chk"><input type="checkbox" value="innovation" /> Innovation</label>
+        <label class="chk"><input type="checkbox" value="a strong work ethic" /> Strong work ethic</label>
+        <label class="chk"><input type="checkbox" value="community engagement" /> Community engagement</label>
+        <label class="chk"><input type="checkbox" value="a research mindset" /> Research mindset</label>
+        <label class="chk"><input type="checkbox" value="a positive campus presence" /> Positive campus presence</label>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" onclick="sw('form')">← Back</button>
+      <button class="btn btn-primary" onclick="sw('style')">Next: Style →</button>
+    </div>
+  </div>
+
+  <!-- TAB 3: STYLE -->
+  <div id="tab-style" class="panel">
+    <div class="card">
+      <div class="style-grid">
+        <div class="style-card selected" data-style="formal" onclick="pickStyle(this)">
+          <div class="si">📋</div><div class="sn">Formal</div>
+          <div class="sd">Professional and structured. Ideal for most submissions.</div>
+        </div>
+        <div class="style-card" data-style="warm" onclick="pickStyle(this)">
+          <div class="si">🤝</div><div class="sn">Warm & human</div>
+          <div class="sd">Personal, genuine tone. Reads like a real teacher.</div>
+        </div>
+        <div class="style-card" data-style="ivy" onclick="pickStyle(this)">
+          <div class="si">🎓</div><div class="sn">Ivy league</div>
+          <div class="sd">Elevated academic prose. Best for top universities.</div>
+        </div>
+        <div class="style-card" data-style="stem" onclick="pickStyle(this)">
+          <div class="si">🔬</div><div class="sn">STEM strong</div>
+          <div class="sd">Emphasises analytical and scientific thinking.</div>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>Date on letter</label><input id="f-date" type="text" placeholder="e.g. April 2026" /></div>
+        <div class="field"><label>School / institution (optional)</label><input id="f-school" type="text" placeholder="e.g. Al-Hussain Secondary School" /></div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" onclick="sw('qualities')">← Back</button>
+      <button class="btn btn-primary" onclick="generateAndShow()">Generate letter →</button>
+    </div>
+  </div>
+
+  <!-- TAB 4: OUTPUT + AI ENHANCE -->
+  <div id="tab-output" class="panel">
+    <div class="card">
+      <div class="q-bar">
+        <span style="white-space:nowrap">Letter quality</span>
+        <div class="q-fill"><div class="q-inner" id="quality-bar" style="width:0%"></div></div>
+        <span id="quality-label" style="white-space:nowrap;font-weight:600;">—</span>
+      </div>
+      <div class="letter-output" id="letter-output">Your letter will appear here after you fill the form and click Generate.</div>
+      <div class="actions">
+        <button class="btn btn-primary" onclick="copyLetter()">Copy letter</button>
+        <button class="btn" onclick="printLetter()">Export PDF</button>
+        <button class="btn" onclick="sw('style')">← Edit</button>
+      </div>
+      <div class="tip" id="quality-tip" style="display:none;"></div>
+    </div>
+
+    <div class="ai-panel" id="ai-panel" style="display:none;">
+      <div class="ai-title">AI enhancement <span class="ai-badge">Powered by Claude</span></div>
+      <div class="ai-desc">Select what to improve, then click Enhance. The AI rewrites your letter in place — no account needed.</div>
+      <div class="opts">
+        <button class="opt on" id="o-grammar" onclick="this.classList.toggle('on')">Fix grammar & spelling</button>
+        <button class="opt on" id="o-flow" onclick="this.classList.toggle('on')">Improve flow & transitions</button>
+        <button class="opt on" id="o-repeat" onclick="this.classList.toggle('on')">Remove repetition</button>
+        <button class="opt on" id="o-formal" onclick="this.classList.toggle('on')">Elevate formality</button>
+        <button class="opt on" id="o-binding" onclick="this.classList.toggle('on')">Add binding phrases</button>
+        <button class="opt" id="o-concise" onclick="this.classList.toggle('on')">Make more concise</button>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <button class="btn btn-ai" id="enhance-btn" onclick="runEnhance()">Enhance with AI</button>
+        <button class="btn" id="compare-btn" onclick="toggleCompare()" style="display:none;">Show comparison</button>
+        <button class="btn btn-primary" id="accept-btn" onclick="acceptEnhanced()" style="display:none;">Accept enhanced</button>
+        <button class="btn" id="revert-btn" onclick="revertOriginal()" style="display:none;">Keep original</button>
+      </div>
+      <div class="loading-bar"><div class="loading-fill" id="ai-load"></div></div>
+      <div class="ai-status" id="ai-status"></div>
+      <div id="compare-area" style="display:none;">
+        <div class="compare-grid">
+          <div class="compare-box"><div class="compare-label">Original</div><div class="compare-text" id="orig-text"></div></div>
+          <div class="compare-box enhanced"><div class="compare-label">Enhanced</div><div class="compare-text" id="enhanced-text"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 5: SHEETS FORMULA -->
+  <div id="tab-formula" class="panel">
+    <div class="card">
+      <p style="font-size:13px;color:var(--text2);margin-bottom:0.75rem;">Paste this into your Google Sheets Generated Letter column (e.g. P2).</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:0.5rem;">
+        <span class="badge badge-blue">B=Name</span><span class="badge badge-blue">C=Grade</span><span class="badge badge-blue">D=Program</span><span class="badge badge-blue">E=Gender</span><span class="badge badge-blue">F=Teacher</span><span class="badge badge-blue">G=Subject</span><span class="badge badge-blue">H=Years</span>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:0.75rem;">
+        <span class="badge badge-green">I=Strength</span><span class="badge badge-green">J=Academic</span><span class="badge badge-green">K=Work ethic</span><span class="badge badge-green">L=Character</span><span class="badge badge-green">M=Projects</span><span class="badge badge-green">N=Rec level</span>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-bottom:4px;">
+        <button class="btn copy-code" onclick="copyFormula()">Copy formula</button>
+      </div>
+      <div class="formula-box" id="formula-box"></div>
+      <div class="sec" style="margin-top:1.5rem;">Setup steps</div>
+      <ol class="setup-steps">
+        <li>Link your Google Form responses to a Google Sheet</li>
+        <li>Add column <strong>P</strong> titled "Generated Letter" — paste formula into P2</li>
+        <li>Grade: enter <strong>12</strong> not "Grade 12" — the formula adds "Grade" automatically</li>
+        <li>Drag P2 down to cover all rows</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- TAB 6: DEPLOY GUIDE -->
+  <div id="tab-deploy" class="panel">
+    <div class="card">
+      <div style="font-size:15px;font-weight:600;margin-bottom:4px;">Deploy to Netlify — step by step</div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:1.5rem;">Free hosting. Anyone with the link can use the tool — no Claude account needed. Takes about 10 minutes.</div>
+
+      <div class="deploy-steps">
+        <div class="deploy-step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <div class="step-title">Download the app files</div>
+            <div class="step-desc">Click the button below to download the complete app as a ZIP file. It contains <strong>server.js</strong>, <strong>package.json</strong>, and the <strong>public/</strong> folder with your frontend.</div>
+          </div>
+        </div>
+        <div class="deploy-step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <div class="step-title">Create a free Netlify account</div>
+            <div class="step-desc">Go to <strong>netlify.com</strong> and sign up for free. No credit card required.</div>
+          </div>
+        </div>
+        <div class="deploy-step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <div class="step-title">Upload and deploy</div>
+            <div class="step-desc">In Netlify dashboard → <strong>Add new site → Deploy manually</strong>. Drag and drop the extracted app folder. Netlify gives you a live URL instantly.</div>
+          </div>
+        </div>
+        <div class="deploy-step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <div class="step-title">Add your Anthropic API key</div>
+            <div class="step-desc">In Netlify: <strong>Site settings → Environment variables → Add variable</strong>. Set the key name and value:</div>
+            <div class="step-code">Key:   ANTHROPIC_API_KEY
+Value: sk-ant-your-key-here</div>
+            <div class="step-desc" style="margin-top:6px;">Get your API key from <strong>console.anthropic.com</strong> → API Keys. New accounts get free credits.</div>
+          </div>
+        </div>
+        <div class="deploy-step">
+          <div class="step-num">5</div>
+          <div class="step-body">
+            <div class="step-title">Set the start command</div>
+            <div class="step-desc">In Netlify: <strong>Site settings → Build & deploy</strong> → set Publish directory to <strong>public</strong> and Functions to handle the API route. Or use the netlify.toml included in the ZIP.</div>
+          </div>
+        </div>
+        <div class="deploy-step">
+          <div class="step-num">6</div>
+          <div class="step-body">
+            <div class="step-title">Share the URL</div>
+            <div class="step-desc">Copy your Netlify URL (e.g. <strong>lor-generator.netlify.app</strong>) and send it to all teachers. They open it in any browser — no account, no login, no installation.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec">Alternative: Railway (recommended for Node.js)</div>
+      <div style="font-size:13px;color:var(--text2);line-height:1.9;">
+        Railway.app is easier for Node.js apps. Connect your GitHub repo, set <strong>ANTHROPIC_API_KEY</strong> as an environment variable, and it deploys automatically. Free tier available at <strong>railway.app</strong>.
+      </div>
+
+      <div class="sec">Cost estimate</div>
+      <div style="font-size:13px;color:var(--text2);line-height:1.9;">
+        Hosting: <strong>free</strong> on Netlify or Railway free tier.<br/>
+        AI enhancement: roughly <strong>$0.01–0.03 per letter</strong> enhanced (Claude Haiku pricing).<br/>
+        For 100 letters/month: approximately <strong>$1–3/month</strong> total.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let selectedStyle = 'formal';
+let originalLetter = '';
+let enhancedLetter = '';
+let compareVisible = false;
+
+function sw(name) {
+  const names = ['form','qualities','style','output','formula','deploy'];
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', names[i]===name));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  if (name==='formula') renderFormula();
+}
+
+function pickStyle(el) {
+  document.querySelectorAll('.style-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedStyle = el.dataset.style;
+}
+
+document.querySelectorAll('.chk input').forEach(cb => {
+  cb.addEventListener('change', function() { this.closest('.chk').classList.toggle('checked', this.checked); });
+});
+
+function getChecked(id) {
+  return Array.from(document.querySelectorAll('#'+id+' input:checked')).map(c=>c.value);
+}
+function joinList(arr) {
+  if (!arr.length) return '';
+  if (arr.length===1) return arr[0];
+  return arr.slice(0,-1).join(', ')+', and '+arr[arr.length-1];
+}
+function pron(gender, type) {
+  const m = { Male:{sub:'He',obj:'him',pos:'his',ref:'himself'}, Female:{sub:'She',obj:'her',pos:'her',ref:'herself'}, Other:{sub:'They',obj:'them',pos:'their',ref:'themselves'} };
+  return (m[gender]||m.Other)[type];
+}
+
+function generateLetter() {
+  const name = document.getElementById('f-name').value.trim()||'the student';
+  const grade = document.getElementById('f-grade').value.trim()||'12';
+  const program = document.getElementById('f-program').value.trim()||'Science';
+  const gender = document.getElementById('f-gender').value;
+  const teacher = document.getElementById('f-teacher').value.trim()||'the undersigned';
+  const subject = document.getElementById('f-subject').value.trim()||'the subject';
+  const years = document.getElementById('f-years').value.trim()||'the past year';
+  const strength = document.getElementById('f-strength').value;
+  const recLevel = document.getElementById('f-reclevel').value;
+  const insight = document.getElementById('f-insight').value.trim();
+  const projects = document.getElementById('f-projects').value.trim();
+  const uniContrib = document.getElementById('f-uni').value.trim();
+  const date = document.getElementById('f-date').value.trim();
+  const school = document.getElementById('f-school').value.trim();
+  const academic = getChecked('cg-academic'), classT = getChecked('cg-class');
+  const workT = getChecked('cg-work'), charT = getChecked('cg-char'), uniT = getChecked('cg-uni');
+  const he=pron(gender,'sub'), him=pron(gender,'obj'), his=pron(gender,'pos'), ref=pron(gender,'ref');
+  const sd = {Moderate:'a dedicated and conscientious',Strong:'a strong and consistently capable',Outstanding:'a highly exceptional and intellectually driven',Exceptional:'one of the most remarkable and gifted'}[strength]||'a dedicated';
+  const ed = {Moderate:'attentive and engaged',Strong:'actively involved and thoughtful',Outstanding:'highly engaged and an intellectual contributor',Exceptional:'among the most engaged and intellectually present students I have encountered'}[strength]||'engaged';
+
+  const S = {
+    formal:{
+      open:`To Whom It May Concern,`,
+      p1:`I am pleased to write this letter of recommendation for ${name}, a Grade ${grade} student in the ${program} Program. I have had the privilege of knowing ${him} for ${years} in my capacity as ${his} ${subject} teacher.`,
+      p2:`${name} is ${sd} student${academic.length?' who demonstrates '+joinList(academic):''}. ${he} brings ${workT.length?joinList(workT):'commitment and consistency'} to ${his} studies and consistently strives for academic growth.`,
+      p3:`In the classroom, ${name} is ${ed} and contributes positively to the learning environment. ${he} ${classT.length?'demonstrates '+joinList(classT)+' and':''} responds constructively to guidance and feedback.`,
+      p4:`Beyond academics, ${name} is known for being ${charT.length?joinList(charT):'respectful and responsible'}. ${he} maintains positive relationships with both teachers and peers and contributes to a respectful, supportive atmosphere.`,
+      close:`I am fully confident that ${name} will succeed in higher education and continue to grow both academically and personally.`
+    },
+    warm:{
+      open:`To Whom It May Concern,`,
+      p1:`It is truly my pleasure to recommend ${name} for ${his} next academic chapter. Over the course of ${years} teaching ${him} ${subject}, I have come to know ${him} as someone genuinely worth rooting for.`,
+      p2:`${name} is ${sd} student — and what stands out most is not just ${his} results, but the quality of ${his} thinking. ${he} ${academic.length?'naturally '+joinList(academic):'approaches every challenge with genuine curiosity'}. It shows in everything ${he} does.`,
+      p3:`In class, I can always count on ${name} to be ${ed}. ${he} ${classT.length?joinList(classT):'brings energy and positivity to every session'} — the kind of student who makes the room better.`,
+      p4:`Outside of academics, ${name} is genuinely ${charT.length?joinList(charT):'kind and well-regarded by everyone around them'}. ${he} is the kind of person who uplifts those around ${him} without being asked.`,
+      close:`I wholeheartedly believe ${name} is ready for everything university has to offer — and more.`
+    },
+    ivy:{
+      open:`To Whom It May Concern,`,
+      p1:`I write with considerable enthusiasm to recommend ${name} for admission. As ${his} ${subject} instructor for ${years}, I have had the distinct opportunity to observe ${his} intellectual development firsthand — and what I have witnessed is rare.`,
+      p2:`${name} is, without qualification, ${sd} student. ${his.charAt(0).toUpperCase()+his.slice(1)} capacity to ${academic.length?joinList(academic):'engage deeply with complex material'} places ${him} well above the majority of students I have taught in my career. ${he} does not simply complete assignments — ${he} interrogates them.`,
+      p3:`In the academic environment, ${name} is ${ed}. ${he} ${classT.length?joinList(classT):'participates meaningfully and elevates classroom discourse'}, demonstrating the scholarly disposition that universities of distinction seek to cultivate.`,
+      p4:`${name}'s character is equally admirable. ${he} is ${charT.length?joinList(charT):'consistently respectful, mature, and deeply principled'} — qualities that will serve ${him} and ${his} future community well.`,
+      close:`I recommend ${name} with the full weight of my professional confidence. Students of ${his} calibre are a privilege to teach, and I have no doubt ${he} will contribute meaningfully to any institution fortunate enough to receive ${him}.`
+    },
+    stem:{
+      open:`To Whom It May Concern,`,
+      p1:`I am writing to strongly recommend ${name}, a Grade ${grade} ${program} student, whom I have taught ${subject} for ${years}. From a STEM educator's perspective, ${name} represents exactly the kind of analytically rigorous and intellectually driven student that advanced programmes are designed for.`,
+      p2:`${name} is ${sd} learner with a clear aptitude for ${academic.length?joinList(academic):'quantitative reasoning and scientific thinking'}. ${he} approaches problems methodically and does not shy away from complexity — in fact, ${he} tends to seek it out.`,
+      p3:`In the laboratory and classroom alike, ${name} is ${ed}. ${he} ${classT.length?joinList(classT):'approaches every task with precision and an evidence-based mindset'} — precisely the habits of mind that distinguish strong STEM candidates.`,
+      p4:`Beyond technical ability, ${name} brings ${charT.length?joinList(charT):'integrity, discipline, and collaborative energy'} to every setting — qualities essential for scientific teamwork and research environments.`,
+      close:`I recommend ${name} without reservation for any STEM-focused programme. ${he} has both the intellectual capability and the character to excel.`
+    }
+  }[selectedStyle];
+
+  const rc = {'Strongest recommendation':`I offer my highest recommendation without reservation.`,'Recommend with confidence':`I recommend ${him} with full confidence.`,'General recommendation':`I recommend ${him} for future academic opportunities.`}[recLevel]||`I recommend ${him} for future academic opportunities.`;
+
+  let L = S.open+'\n\n'+S.p1+'\n\n'+S.p2+'\n\n'+S.p3+'\n\n'+S.p4+'\n\n';
+  if (projects) L += `Notably, ${name} has distinguished ${ref} through involvement in ${projects}. This speaks to both ${his} initiative and ${his} commitment beyond the classroom.\n\n`;
+  if (insight) L += insight+'\n\n';
+  if (uniContrib||uniT.length) L += `I am confident that ${name} will bring ${uniContrib||joinList(uniT)} to any university community ${he} joins.\n\n`;
+  L += S.close+' '+rc+'\n\nSincerely,\n'+teacher;
+  if (school) L += '\n'+school;
+  if (date) L += '\n'+date;
+  return L;
+}
+
+function calcQuality() {
+  let s=0;
+  if (document.getElementById('f-name').value.trim()) s+=15;
+  if (document.getElementById('f-teacher').value.trim()) s+=10;
+  if (document.getElementById('f-insight').value.trim()) s+=30;
+  s+=Math.min(getChecked('cg-academic').length*5,15);
+  s+=Math.min(getChecked('cg-work').length*3,15);
+  s+=Math.min(getChecked('cg-char').length*3,15);
+  return Math.min(s,100);
+}
+
+function generateAndShow() {
+  const letter = generateLetter();
+  originalLetter = letter; enhancedLetter = ''; compareVisible = false;
+  document.getElementById('letter-output').textContent = letter;
+  document.getElementById('compare-area').style.display='none';
+  document.getElementById('compare-btn').style.display='none';
+  document.getElementById('accept-btn').style.display='none';
+  document.getElementById('revert-btn').style.display='none';
+  document.getElementById('ai-status').textContent='';
+  document.getElementById('ai-load').style.width='0%';
+  const q=calcQuality();
+  document.getElementById('quality-bar').style.width=q+'%';
+  document.getElementById('quality-label').textContent=q>=80?'Excellent':q>=55?'Good':'Basic';
+  const tipEl=document.getElementById('quality-tip');
+  let tip='';
+  if (!document.getElementById('f-insight').value.trim()) tip='Tip: Add a personal insight to boost quality significantly.';
+  else if (getChecked('cg-academic').length<2) tip='Tip: Select more academic traits for richer paragraphs.';
+  else tip='Letter looks great — use AI enhancement below for a final polish.';
+  tipEl.textContent=tip; tipEl.style.display='block';
+  document.getElementById('ai-panel').style.display='block';
+  sw('output');
+}
+
+function animateLoad(cb) {
+  const el=document.getElementById('ai-load');
+  let w=0; el.style.width='0%';
+  const iv=setInterval(()=>{
+    w=Math.min(w+Math.random()*10,88); el.style.width=w+'%';
+    if(w>=88){clearInterval(iv);}
+  },150);
+  return iv;
+}
+
+async function runEnhance() {
+  const letter = document.getElementById('letter-output').textContent;
+  if (!letter||letter.includes('Your letter will appear')) { alert('Please generate a letter first.'); return; }
+  const opts=[];
+  if(document.getElementById('o-grammar').classList.contains('on')) opts.push('fix all grammar, spelling, and punctuation errors');
+  if(document.getElementById('o-flow').classList.contains('on')) opts.push('improve sentence flow and add smooth transitions between paragraphs');
+  if(document.getElementById('o-repeat').classList.contains('on')) opts.push('remove repeated words and naturally vary the vocabulary');
+  if(document.getElementById('o-formal').classList.contains('on')) opts.push('elevate the formality and professionalism of the language');
+  if(document.getElementById('o-binding').classList.contains('on')) opts.push('add natural binding phrases and connective language so paragraphs flow into each other');
+  if(document.getElementById('o-concise').classList.contains('on')) opts.push('make the writing more concise without losing meaning');
+  if(!opts.length){alert('Please select at least one enhancement option.');return;}
+
+  const btn=document.getElementById('enhance-btn');
+  btn.disabled=true; btn.textContent='Enhancing...';
+  document.getElementById('ai-status').textContent='AI is polishing your letter...';
+  document.getElementById('compare-btn').style.display='none';
+  document.getElementById('accept-btn').style.display='none';
+  document.getElementById('revert-btn').style.display='none';
+  document.getElementById('compare-area').style.display='none';
+  const iv=animateLoad();
+
+  try {
+    const res = await fetch('/api/enhance', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ letter, options: opts })
+    });
+    clearInterval(iv);
+    document.getElementById('ai-load').style.width='100%';
+    setTimeout(()=>document.getElementById('ai-load').style.width='0%',400);
+
+    const data = await res.json();
+    if (data.result) {
+      enhancedLetter = data.result;
+      document.getElementById('letter-output').textContent = enhancedLetter;
+      document.getElementById('orig-text').textContent = originalLetter;
+      document.getElementById('enhanced-text').textContent = enhancedLetter;
+      document.getElementById('ai-status').textContent='Enhancement complete. Review the result above.';
+      document.getElementById('compare-btn').style.display='inline-flex';
+      document.getElementById('accept-btn').style.display='inline-flex';
+      document.getElementById('revert-btn').style.display='inline-flex';
+    } else {
+      document.getElementById('ai-status').textContent='Error: '+(data.error||'Enhancement failed. Please try again.');
+    }
+  } catch(e) {
+    clearInterval(iv);
+    document.getElementById('ai-load').style.width='0%';
+    document.getElementById('ai-status').textContent='Network error — make sure the server is running with ANTHROPIC_API_KEY set.';
+  }
+  btn.disabled=false; btn.textContent='Enhance with AI';
+}
+
+function toggleCompare() {
+  compareVisible=!compareVisible;
+  document.getElementById('compare-area').style.display=compareVisible?'block':'none';
+  document.getElementById('compare-btn').textContent=compareVisible?'Hide comparison':'Show comparison';
+}
+function acceptEnhanced() {
+  originalLetter=enhancedLetter;
+  document.getElementById('ai-status').textContent='Enhanced version accepted.';
+  ['compare-btn','accept-btn','revert-btn'].forEach(id=>document.getElementById(id).style.display='none');
+  document.getElementById('compare-area').style.display='none'; compareVisible=false;
+}
+function revertOriginal() {
+  document.getElementById('letter-output').textContent=originalLetter;
+  document.getElementById('ai-status').textContent='Original version restored.';
+  ['compare-btn','accept-btn','revert-btn'].forEach(id=>document.getElementById(id).style.display='none');
+  document.getElementById('compare-area').style.display='none'; compareVisible=false; enhancedLetter='';
+}
+
+function copyLetter() {
+  navigator.clipboard.writeText(document.getElementById('letter-output').textContent).then(()=>{
+    const btn=event.target; const orig=btn.textContent;
+    btn.textContent='Copied ✓'; setTimeout(()=>btn.textContent=orig,1500);
+  });
+}
+function printLetter() {
+  const text=document.getElementById('letter-output').textContent;
+  const win=window.open('','_blank');
+  win.document.write(`<html><head><title>Letter of Recommendation</title><style>body{font-family:Georgia,serif;font-size:14pt;line-height:1.9;margin:60px 80px;color:#000;}@media print{body{margin:40px;}}</style></head><body><pre style="white-space:pre-wrap;font-family:Georgia,serif;">${text}</pre></body></html>`);
+  win.document.close(); win.focus(); win.print();
+}
+
+function renderFormula() {
+  document.getElementById('formula-box').textContent=`=CONCATENATE(
+"To Whom It May Concern,",CHAR(10),CHAR(10),
+"I am pleased to write this letter of recommendation for ",B2,
+", a Grade ",C2," student in the ",D2," Program, ",
+"whom I have known for ",H2," in my role as ",G2," teacher.",CHAR(10),CHAR(10),
+
+B2," is a ",
+IFS(I2="Exceptional","one of the most remarkable and gifted",
+    I2="Outstanding","highly exceptional and intellectually driven",
+    I2="Strong","strong and consistently capable",
+    TRUE,"dedicated and conscientious"),
+" student who demonstrates ",J2,". ",
+IFS(E2="Male","He",E2="Female","She",TRUE,"They"),
+" brings ",K2," to ",
+IFS(E2="Male","his",E2="Female","her",TRUE,"their"),
+" studies and consistently strives for academic growth.",CHAR(10),CHAR(10),
+
+"Beyond academics, ",B2," is known for being ",L2,". ",
+IFS(E2="Male","He",E2="Female","She",TRUE,"They"),
+" maintains positive relationships with teachers and peers.",CHAR(10),CHAR(10),
+
+IF(M2<>"",CONCATENATE("Notably, ",B2," has distinguished ",
+  IFS(E2="Male","himself",E2="Female","herself",TRUE,"themselves"),
+  " through involvement in ",M2,".",CHAR(10),CHAR(10)),""),
+
+"I am confident that ",B2," will succeed in higher education. ",
+IFS(N2="Strongest recommendation",
+    "I offer my highest recommendation without reservation.",
+    N2="Recommend with confidence",
+    CONCATENATE("I recommend ",IFS(E2="Male","him",E2="Female","her",TRUE,"them")," with full confidence."),
+    TRUE,
+    CONCATENATE("I recommend ",IFS(E2="Male","him",E2="Female","her",TRUE,"them")," for future academic opportunities.")),
+CHAR(10),CHAR(10),
+"Sincerely,",CHAR(10),F2)`;
+}
+
+function copyFormula() {
+  navigator.clipboard.writeText(document.getElementById('formula-box').textContent)
+    .then(()=>alert('Formula copied!'));
+}
+
+renderFormula();
+</script>
+</body>
+</html>
